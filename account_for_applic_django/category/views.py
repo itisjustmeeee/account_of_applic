@@ -3,20 +3,18 @@ from .models import Category
 from .forms import CategoryForm
 from django.db.models.deletion import ProtectedError
 from django.db.models import Count
+from django.views.generic import ListView
 
 
-def category_list(request):
-    categories = Category.objects.annotate(
-        requests_count=Count('requests')
-    ).order_by('name')
+class CategoryListView(ListView):
+    model = Category
+    template_name = 'category/category_list.html'
+    context_object_name = 'categories'
 
-    return render(
-        request,
-        'category/category_list.html',
-        {
-            'categories': categories
-        },
-    )
+    def get_queryset(self):
+        return Category.objects.annotate(
+            requests_count=Count('requests')
+        ).order_by('name')
 
 
 def create_category(request):

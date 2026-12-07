@@ -4,7 +4,7 @@ from . import views
 app_name = 'user_requests'
 
 urlpatterns = [
-    path('', views.user_request, name='list'),
+    path('', views.UserRequestListView.as_view(), name='list'),
     path('create/', views.create_request, name='create'),
     path(
         '<int:request_id>/',

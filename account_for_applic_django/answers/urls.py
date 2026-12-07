@@ -4,7 +4,7 @@ from . import views
 app_name = 'answers'
 
 urlpatterns = [
-    path('', views.answer_list, name='list'),
+    path('', views.AnswerRequestListView.as_view(), name='list'),
     path(
         '<int:request_id>/',
         views.add_answer,

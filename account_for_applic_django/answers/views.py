@@ -1,52 +1,56 @@
 from user_requests.models import UserRequest
 from statuses.models import RequestStatus
 from .models import Answer
-from user_requests.utils import filter_requests, paginate_queryset
+from user_requests.utils import filter_requests
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from user_requests.forms import AnswerRequestFilterForm
 from .forms import AnswerCreateForm
+from django.views.generic import ListView
 
 
-def answer_list(request):
+class AnswerRequestListView(ListView):
 
-    filter_form = AnswerRequestFilterForm(request.GET)
+    model = UserRequest
+    template_name = 'answers/answer_list.html'
+    context_object_name = 'requests'
+    paginate_by = 10
 
-    requests = UserRequest.objects.filter(
-        answer_record__isnull=True
-    ).select_related(
+    def get_queryset(self):
+        self.filter_form = AnswerRequestFilterForm(self.request.GET)
+
+        requests = UserRequest.objects.filter(
+            answer_record__isnull=True
+        ).select_related(
             'user',
             'category',
             'status',
-    )
-
-    if filter_form.is_valid():
-        requests = filter_requests(
-            requests,
-            search=filter_form.cleaned_data['search'],
-            status=filter_form.cleaned_data['status'],
-            category=filter_form.cleaned_data['category'],
-            priority=filter_form.cleaned_data['priority'],
         )
-    else:
-        requests = requests.none()
 
-    page_obj, pagination_query = paginate_queryset(
-        request,
-        requests,
-        per_page=10,
-    )
+        if self.filter_form.is_valid():
+            requests = filter_requests(
+                requests,
+                search=self.filter_form.cleaned_data['search'],
+                status=self.filter_form.cleaned_data['status'],
+                category=self.filter_form.cleaned_data['category'],
+                priority=self.filter_form.cleaned_data['priority'],
+            )
+        else:
+            requests = requests.none()
 
-    return render(
-        request,
-        'answers/answer_list.html',
-        {
-            'requests': page_obj.object_list,
-            'page_obj': page_obj,
-            'pagination_query': pagination_query,
-            'filter_form': filter_form
-        },
-    )
+        return requests
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['filter_form'] = self.filter_form
+
+        query_params = self.request.GET.copy()
+        query_params.pop('page', None)
+
+        context['pagination_query'] = query_params.urlencode()
+
+        return context
 
 
 def add_answer(request, request_id):

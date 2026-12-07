@@ -4,7 +4,7 @@ from . import views
 app_name = 'users'
 
 urlpatterns = [
-    path('', views.index, name='list'),
+    path('', views.UserListView.as_view(), name='list'),
     path(
         '<int:user_id>/',
         views.user_detail,

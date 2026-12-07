@@ -1,6 +1,6 @@
 from .models import UserRequest
 from statuses.models import RequestStatus
-from .utils import filter_requests, paginate_queryset
+from .utils import filter_requests
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
 from .forms import (
@@ -10,49 +10,54 @@ from .forms import (
     RequestStatusForm
 )
 from django.views.decorators.http import require_POST
+from django.views.generic import ListView
 
 User = get_user_model()
 
 
-def user_request(request):
+class UserRequestListView(ListView):
 
-    filter_form = RequestFilterForm(request.GET)
+    model = UserRequest
+    template_name = 'user_requests/user_request.html'
+    context_object_name = 'requests'
+    paginate_by = 10
 
-    requests = UserRequest.objects.select_related(
-        'user',
-        'category',
-        'status',
-    )
+    def get_queryset(self):
+        self.filter_form = RequestFilterForm(self.request.GET)
 
-    if filter_form.is_valid():
-        requests = filter_requests(
-            requests,
-            search=filter_form.cleaned_data['search'],
-            status=filter_form.cleaned_data['status'],
-            category=filter_form.cleaned_data['category'],
-            priority=filter_form.cleaned_data['priority'],
-            unanswered_only=filter_form.cleaned_data['unanswered_only'],
+        requests = UserRequest.objects.select_related(
+            'user',
+            'category',
+            'status'
         )
 
-    else:
-        requests = requests.none()
+        if self.filter_form.is_valid():
+            requests = filter_requests(
+                requests,
+                search=self.filter_form.cleaned_data['search'],
+                status=self.filter_form.cleaned_data['status'],
+                category=self.filter_form.cleaned_data['category'],
+                priority=self.filter_form.cleaned_data['priority'],
+                unanswered_only=self.filter_form.cleaned_data[
+                    'unanswered_only'
+                ],
+            )
+        else:
+            requests = requests.none()
 
-    page_obj, pagination_query = paginate_queryset(
-        request,
-        requests,
-        per_page=10,
-    )
+        return requests
 
-    return render(
-        request,
-        'user_requests/user_request.html',
-        {
-            'requests': page_obj.object_list,
-            'page_obj': page_obj,
-            'pagination_query': pagination_query,
-            'filter_form': filter_form
-        },
-    )
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['filter_form'] = self.filter_form
+
+        query_params = self.request.GET.copy()
+        query_params.pop('page', None)
+
+        context['pagination_query'] = query_params.urlencode()
+
+        return context
 
 
 def page_not_found(request, exception):
