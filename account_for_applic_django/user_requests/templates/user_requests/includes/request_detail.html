@@ -1,31 +1,31 @@
 <article class="detail-card">
-    <h3>Заявка №{{ request.id }}</h3>
+    <h3>Заявка №{{ request_item.id }}</h3>
     <p>
         Категория:
-        <strong>{{ request.category.name }}</strong>
+        <strong>{{ request_item.category.name }}</strong>
     </p>
     <p>
         Статус:
-        <strong>{{ request.status.name }}</strong>
+        <strong>{{ request_item.status.name }}</strong>
     </p>
     <p>
         Проблема:
-        <strong>{{ request.description }}</strong>
+        <strong>{{ request_item.description }}</strong>
     </p>
     <p>
         Кем отправлено:
-        <strong>{{ request.user.username }}</strong>
+        <strong>{{ request_item.user.username }}</strong>
     </p>
     <p>
         Приоритет:
-        <strong>{{ request.get_priority_display }}</strong>
+        <strong>{{ request_item.get_priority_display }}</strong>
     </p>
-    {% if request.attachment %}
+    {% if request_item.attachment %}
         <div>
             <h3>Вложение к заявке:</h3>
 
-            <a href="{{ request.attachment.url }}" target="_blank" rel="noopener">
-                {{ request.attachment.name }}
+            <a href="{{ request_item.attachment.url }}" target="_blank" rel="noopener">
+                {{ request_item.attachment.name }}
             </a>
         </div>
     {% else %}
@@ -33,18 +33,18 @@
             Нет приложенных файлов
         </p>
     {% endif %}
-    {% if request.answer_record %}
+    {% if request_item.answer_record %}
         <h3>Ответ на заявку</h3>
         <p>
-            {{ request.answer_record.text }}
+            {{ request_item.answer_record.text }}
         </p>
         <p>
             Автор:
-            {{ request.answer_record.author.username|default:"Не указан" }}
+            {{ request_item.answer_record.author.username|default:"Не указан" }}
         </p>
         <p>
             Дата ответа:
-            {{ request.answer_record.created_at|date:"d.m.Y H:i" }}
+            {{ request_item.answer_record.created_at|date:"d.m.Y H:i" }}
         </p>
     {% else %}
         <p>

@@ -8,7 +8,7 @@ urlpatterns = [
     path('create/', views.create_request, name='create'),
     path(
         '<int:request_id>/',
-        views.request_detail,
+        views.UserRequestDetailView.as_view(),
         name='detail',
     ),
     path(

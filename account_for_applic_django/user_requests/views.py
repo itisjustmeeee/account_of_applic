@@ -10,7 +10,7 @@ from .forms import (
     RequestStatusForm
 )
 from django.views.decorators.http import require_POST
-from django.views.generic import ListView
+from django.views.generic import ListView, DetailView
 
 User = get_user_model()
 
@@ -104,28 +104,27 @@ def create_request(request):
     )
 
 
-def request_detail(request, request_id):
-    current_request = get_object_or_404(
-        UserRequest.objects.select_related(
+class UserRequestDetailView(DetailView):
+    model = UserRequest
+    template_name = 'user_requests/request_detail.html'
+    context_object_name = 'request_item'
+    pk_url_kwarg = 'request_id'
+
+    def get_queryset(self):
+        return UserRequest.objects.select_related(
             'user',
             'category',
             'status',
-        ),
-        pk=request_id,
-    )
+        )
 
-    status_form = RequestStatusForm(
-        instance=current_request
-    )
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
 
-    return render(
-        request,
-        'user_requests/request_detail.html',
-        {
-            'request': current_request,
-            'status_form': status_form,
-        },
-    )
+        context['status_form'] = RequestStatusForm(
+            instance=self.object
+        )
+
+        return context
 
 
 def editRequest(request, request_id):
@@ -180,7 +179,7 @@ def changeRequestStatus(request, request_id):
         request,
         'user_requests/request_detail.html',
         {
-            'request': current_request,
+            'request_item': current_request,
             'status_form': form,
         },
         status=400

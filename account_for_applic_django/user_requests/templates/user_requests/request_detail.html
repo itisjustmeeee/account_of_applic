@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Заявка №{{ request.id }}{% endblock %}
+{% block title %}Заявка №{{ request_item.id }}{% endblock %}
 
 {% block content %}
 <div class="request-page">
@@ -9,7 +9,7 @@
     <h3>Изменить статус</h3>
 
     <form method="POST"
-        action="{% url 'user_requests:change_status' request.id %}"
+        action="{% url 'user_requests:change_status' request_item.id %}"
         class="status-form">
         {% csrf_token %}
 
@@ -39,17 +39,17 @@
     </form>
     <hr>
     <div class="request-actions">
-        <a href="{% url 'user_requests:edit' request.id %}">
+        <a href="{% url 'user_requests:edit' request_item.id %}">
             Редактировать заявку
         </a>
-        <a href="{% url 'user_requests:delete' request.id %}">
+        <a href="{% url 'user_requests:delete' request_item.id %}">
             Удалить заявку
         </a>
         {% if request.answer_record %}
-            <a href="{% url 'answers:edit' request.id %}">
+            <a href="{% url 'answers:edit' request_item.id %}">
                 Редактировать ответ
             </a>
-            <a href="{% url 'answers:delete' request.id %}">
+            <a href="{% url 'answers:delete' request_item.id %}">
                 Удалить ответ
             </a>
         {% endif %}
