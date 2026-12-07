@@ -8,14 +8,18 @@ from user_requests.forms import AnswerRequestFilterForm
 from .forms import AnswerCreateForm
 from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
+from common.mixins import DataMixin
 
 
-class AnswerRequestListView(ListView):
+class AnswerRequestListView(DataMixin, ListView):
 
     model = UserRequest
     template_name = 'answers/answer_list.html'
     context_object_name = 'requests'
-    paginate_by = 10
+
+    title = 'Заявки без ответа'
+    count_context_name = 'requests_count'
+    keep_query_params = True
 
     def get_queryset(self):
         self.filter_form = AnswerRequestFilterForm(self.request.GET)
@@ -41,26 +45,20 @@ class AnswerRequestListView(ListView):
 
         return requests
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        context['filter_form'] = self.filter_form
-        context['requests_count'] = context['paginator'].count
-
-        query_params = self.request.GET.copy()
-        query_params.pop('page', None)
-
-        context['pagination_query'] = query_params.urlencode()
-
-        return context
+    def get_additional_context(self):
+        return {
+            'filter_form': self.filter_form
+        }
 
 
-class AnswerCreateView(CreateView):
+class AnswerCreateView(DataMixin, CreateView):
 
     model = Answer
     form_class = AnswerCreateForm
     template_name = 'answers/add_answer.html'
     success_url = reverse_lazy('answers:list')
+
+    title = 'Добавление ответа'
 
     def dispatch(self, request, *args, **kwargs):
         self.request_item = get_object_or_404(
@@ -79,12 +77,10 @@ class AnswerCreateView(CreateView):
 
         return super().dispatch(request, *args, **kwargs)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        context['request_item'] = self.request_item
-
-        return context
+    def get_additional_context(self):
+        return {
+            'request_item': self.request_item
+        }
 
     def form_valid(self, form):
         completed_status = RequestStatus.objects.filter(
@@ -111,13 +107,15 @@ class AnswerCreateView(CreateView):
         return response
 
 
-class AnswerUpdateView(UpdateView):
+class AnswerUpdateView(DataMixin, UpdateView):
 
     model = Answer
     form_class = AnswerCreateForm
     template_name = 'answers/edit_answer.html'
     context_object_name = 'answer'
     success_url = reverse_lazy('answers:list')
+
+    title = 'Редактирование ответа'
 
     def get_queryset(self):
         return Answer.objects.select_related(

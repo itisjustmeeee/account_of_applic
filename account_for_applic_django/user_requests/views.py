@@ -12,16 +12,20 @@ from .forms import (
 from django.views.decorators.http import require_POST
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 from django.urls import reverse_lazy
+from common.mixins import DataMixin
 
 User = get_user_model()
 
 
-class UserRequestListView(ListView):
+class UserRequestListView(DataMixin, ListView):
 
     model = UserRequest
     template_name = 'user_requests/user_request.html'
     context_object_name = 'requests'
-    paginate_by = 10
+
+    title = 'Заявки'
+    count_context_name = 'requests_count'
+    keep_query_params = True
 
     def get_queryset(self):
         self.filter_form = RequestFilterForm(self.request.GET)
@@ -48,18 +52,10 @@ class UserRequestListView(ListView):
 
         return requests
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        context['filter_form'] = self.filter_form
-        context['requests_count'] = context['paginator'].count
-
-        query_params = self.request.GET.copy()
-        query_params.pop('page', None)
-
-        context['pagination_query'] = query_params.urlencode()
-
-        return context
+    def get_additional_context(self):
+        return {
+            'filter_form': self.filter_form
+        }
 
 
 def page_not_found(request, exception):
@@ -70,12 +66,14 @@ def page_not_found(request, exception):
     )
 
 
-class UserRequestCreateView(CreateView):
+class UserRequestCreateView(DataMixin, CreateView):
 
     model = UserRequest
     form_class = UserRequestCreateForm
     template_name = 'user_requests/create_request.html'
     success_url = reverse_lazy('user_requests:list')
+
+    title = 'Создание заявки'
 
     def form_valid(self, form):
         status = RequestStatus.objects.filter(
@@ -94,11 +92,13 @@ class UserRequestCreateView(CreateView):
         return super().form_valid(form)
 
 
-class UserRequestDetailView(DetailView):
+class UserRequestDetailView(DataMixin, DetailView):
     model = UserRequest
     template_name = 'user_requests/request_detail.html'
     context_object_name = 'request_item'
     pk_url_kwarg = 'request_id'
+
+    title = 'Информация о заявке'
 
     def get_queryset(self):
         return UserRequest.objects.select_related(
@@ -107,23 +107,23 @@ class UserRequestDetailView(DetailView):
             'status',
         )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        context['status_form'] = RequestStatusForm(
-            instance=self.object
-        )
-
-        return context
+    def get_additional_context(self):
+        return {
+            'status_form': RequestStatusForm(
+                instance=self.object
+            )
+        }
 
 
-class UserRequestUpdateView(UpdateView):
+class UserRequestUpdateView(DataMixin, UpdateView):
     model = UserRequest
     form_class = UserRequestUpdateForm
     template_name = 'user_requests/edit_request.html'
     context_object_name = 'request_item'
     pk_url_kwarg = 'request_id'
     success_url = reverse_lazy('user_requests:list')
+
+    title = 'Редактирование заявки'
 
 
 @require_POST

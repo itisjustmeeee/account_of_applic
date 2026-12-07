@@ -5,41 +5,41 @@ from django.db.models.deletion import ProtectedError
 from django.db.models import Count
 from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
+from common.mixins import DataMixin
 
 
-class CategoryListView(ListView):
+class CategoryListView(DataMixin, ListView):
     model = Category
     template_name = 'category/category_list.html'
     context_object_name = 'categories'
-    paginate_by = 10
+
+    title = 'Категории'
+    count_context_name = 'categories_count'
 
     def get_queryset(self):
         return Category.objects.annotate(
             requests_count=Count('requests')
         ).order_by('name')
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
 
-        context['categories_count'] = context['paginator'].count
-
-        return context
-
-
-class CategoryCreateView(CreateView):
+class CategoryCreateView(DataMixin, CreateView):
     model = Category
     form_class = CategoryForm
     template_name = 'category/create_category.html'
     success_url = reverse_lazy('category:list')
 
+    title = 'Добавление категории'
 
-class CategoryUpdateView(UpdateView):
+
+class CategoryUpdateView(DataMixin, UpdateView):
     model = Category
     form_class = CategoryForm
     template_name = 'category/edit_category.html'
     context_object_name = 'category'
     pk_url_kwarg = 'category_id'
     success_url = reverse_lazy('category:list')
+
+    title = 'Редактирование категории'
 
 
 def deleteCategory(request, category_id):
