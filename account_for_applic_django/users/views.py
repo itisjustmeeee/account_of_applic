@@ -34,4 +34,3 @@ def user_detail(request, user_id):
             'profile': profile
         }
     )
-
