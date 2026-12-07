@@ -5,7 +5,7 @@ app_name = 'user_requests'
 
 urlpatterns = [
     path('', views.UserRequestListView.as_view(), name='list'),
-    path('create/', views.create_request, name='create'),
+    path('create/', views.UserRequestCreateView.as_view(), name='create'),
     path(
         '<int:request_id>/',
         views.UserRequestDetailView.as_view(),

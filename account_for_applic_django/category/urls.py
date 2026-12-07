@@ -6,7 +6,7 @@ app_name = 'category'
 
 urlpatterns = [
     path('', views.CategoryListView.as_view(), name='list'),
-    path('create/', views.create_category, name='create'),
+    path('create/', views.CategoryCreateView.as_view(), name='create'),
     path(
         '<int:category_id>/edit/',
         views.editCategory,

@@ -6,7 +6,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from user_requests.forms import AnswerRequestFilterForm
 from .forms import AnswerCreateForm
-from django.views.generic import ListView
+from django.views.generic import ListView, CreateView
+from django.urls import reverse_lazy
 
 
 class AnswerRequestListView(ListView):
@@ -54,29 +55,38 @@ class AnswerRequestListView(ListView):
         return context
 
 
-def add_answer(request, request_id):
+class AnswerCreateView(CreateView):
 
-    current_request = get_object_or_404(
-        UserRequest.objects.select_related(
-            'user',
-            'category',
-            'status',
-        ),
-        pk=request_id,
-    )
+    model = Answer
+    form_class = AnswerCreateForm
+    template_name = 'answers/add_answer.html'
+    success_url = reverse_lazy('answers:list')
 
-    if Answer.objects.filter(
-        request=current_request
-    ).exists():
-        return redirect('answers:list')
+    def dispatch(self, request, *args, **kwargs):
+        self.request_item = get_object_or_404(
+            UserRequest.objects.select_related(
+                'user',
+                'category',
+                'status',
+            ),
+            pk=kwargs['request_id']
+        )
 
-    form = AnswerCreateForm(
-        request.POST if request.method == 'POST' else None,
-        request.FILES if request.method == 'POST' else None,
-    )
+        if Answer.objects.filter(
+            request=self.request_item
+        ).exists():
+            return redirect('answers:list')
 
-    if request.method == 'POST' and form.is_valid():
+        return super().dispatch(request, *args, **kwargs)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['request_item'] = self.request_item
+
+        return context
+
+    def form_valid(self, form):
         completed_status = RequestStatus.objects.filter(
             name='Завершена'
         ).first()
@@ -86,31 +96,19 @@ def add_answer(request, request_id):
                 None,
                 'Отсутствует статус "Завершена"',
             )
-        else:
-            with transaction.atomic():
+            return self.form_invalid(form)
 
-                answer = form.save(commit=False)
+        form.instance.request = self.request_item
 
-                answer.request = current_request
+        with transaction.atomic():
+            response = super().form_valid(form)
 
-                answer.save()
+            self.request_item.status = completed_status
+            self.request_item.save(
+                update_fields=['status']
+            )
 
-                current_request.status = completed_status
-
-                current_request.save(
-                    update_fields=['status']
-                )
-
-            return redirect('answers:list')
-
-    return render(
-        request,
-        'answers/add_answer.html',
-        {
-            'request_item': current_request,
-            'form': form,
-        },
-    )
+        return response
 
 
 def editAnswer(request, request_id):

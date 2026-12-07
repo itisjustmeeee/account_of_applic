@@ -46,6 +46,16 @@
             Дата ответа:
             {{ request_item.answer_record.created_at|date:"d.m.Y H:i" }}
         </p>
+        {% if request_item.answer_record.attachment %}
+            <p>
+                Прикреплённый файл:
+                <a href="{{ request_item.answer_record.attachment.url }}"
+                    target="_blank"
+                    rel="noopener">
+                    {{ request_item.answer_record.attachment.name }}
+                </a>
+            </p>
+        {% endif %}
     {% else %}
         <p>
             Ответа пока нет

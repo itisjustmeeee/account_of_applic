@@ -45,7 +45,7 @@
         <a href="{% url 'user_requests:delete' request_item.id %}">
             Удалить заявку
         </a>
-        {% if request.answer_record %}
+        {% if request_item.answer_record %}
             <a href="{% url 'answers:edit' request_item.id %}">
                 Редактировать ответ
             </a>

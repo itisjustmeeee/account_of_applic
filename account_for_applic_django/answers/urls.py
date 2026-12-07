@@ -7,7 +7,7 @@ urlpatterns = [
     path('', views.AnswerRequestListView.as_view(), name='list'),
     path(
         '<int:request_id>/',
-        views.add_answer,
+        views.AnswerCreateView.as_view(),
         name='add',
     ),
     path(

@@ -10,7 +10,8 @@ from .forms import (
     RequestStatusForm
 )
 from django.views.decorators.http import require_POST
-from django.views.generic import ListView, DetailView
+from django.views.generic import ListView, DetailView, CreateView
+from django.urls import reverse_lazy
 
 User = get_user_model()
 
@@ -69,14 +70,14 @@ def page_not_found(request, exception):
     )
 
 
-def create_request(request):
+class UserRequestCreateView(CreateView):
 
-    form = UserRequestCreateForm(
-        request.POST if request.method == 'POST' else None,
-        request.FILES if request.method == 'POST' else None,
-    )
+    model = UserRequest
+    form_class = UserRequestCreateForm
+    template_name = 'user_requests/create_request.html'
+    success_url = reverse_lazy('user_requests:list')
 
-    if request.method == 'POST' and form.is_valid():
+    def form_valid(self, form):
         status = RequestStatus.objects.filter(
             name='Новая'
         ).first()
@@ -84,24 +85,13 @@ def create_request(request):
         if status is None:
             form.add_error(
                 None,
-                'Отсутствует статус "Новая"',
+                'Отсутствует статус "Новая"'
             )
-        else:
-            new_request = form.save(commit=False)
+            return self.form_invalid(form)
 
-            new_request.status = status
+        form.instance.status = status
 
-            new_request.save()
-
-            return redirect('user_requests:list')
-
-    return render(
-        request,
-        'user_requests/create_request.html',
-        {
-            'form': form
-        },
-    )
+        return super().form_valid(form)
 
 
 class UserRequestDetailView(DetailView):

@@ -10,14 +10,14 @@ User = get_user_model()
 
 class AttachmentSizeLimitMixin:
     def clean_attachment(self):
-        uploaded_file = self.files.get(
-            self.add_prefix('attachment')
-        )
+        uploaded_file = self.cleaned_data.get('attachment')
 
         if uploaded_file and uploaded_file.size > 20 * 1024 * 1024:
             raise forms.ValidationError(
                 'Размер файла не должен превышать 20 МБ.'
             )
+
+        return uploaded_file
 
 
 class RequestFilterForm(forms.Form):

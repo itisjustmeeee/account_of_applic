@@ -3,7 +3,8 @@ from .models import Category
 from .forms import CategoryForm
 from django.db.models.deletion import ProtectedError
 from django.db.models import Count
-from django.views.generic import ListView
+from django.views.generic import ListView, CreateView
+from django.urls import reverse_lazy
 
 
 class CategoryListView(ListView):
@@ -25,22 +26,11 @@ class CategoryListView(ListView):
         return context
 
 
-def create_category(request):
-    if request.method == 'POST':
-        form = CategoryForm(request.POST)
-
-        if form.is_valid():
-            form.save()
-            return redirect('category:list')
-
-    else:
-        form = CategoryForm()
-
-    return render(
-        request,
-        'category/create_category.html',
-        {'form': form},
-    )
+class CategoryCreateView(CreateView):
+    model = Category
+    form_class = CategoryForm
+    template_name = 'category/create_category.html'
+    success_url = reverse_lazy('category:list')
 
 
 def editCategory(request, category_id):
