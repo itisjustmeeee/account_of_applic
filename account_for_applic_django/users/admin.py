@@ -1,34 +1,65 @@
+
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.admin import UserAdmin
 
 from .models import CustomUser, UserProfile
 
 
 class UserProfileInline(admin.StackedInline):
     model = UserProfile
+    fk_name = 'user'
 
-    can_delete = False
-    extra = 0
+    extra = 1
     max_num = 1
+    can_delete = False
 
-    fields = (
-        'role',
+    fields = ('role',)
+
+    verbose_name = 'Профиль пользователя'
+    verbose_name_plural = 'Профиль пользователя'
+
+
+class CustomUserAdmin(UserAdmin):
+
+    inlines = (UserProfileInline,)
+
+    list_display = (
+        'username',
+        'email',
+        'first_name',
+        'last_name',
+        'is_staff',
+        'is_active',
+        'date_joined',
     )
 
+    list_filter = (
+        'is_staff',
+        'is_superuser',
+        'is_active',
+        'groups',
+    )
 
-@admin.register(CustomUser)
-class UserAdmin(BaseUserAdmin):
+    search_fields = (
+        'username',
+        'first_name',
+        'last_name',
+        'email',
+    )
 
-    inlines = [
-        UserProfileInline,
-    ]
+    ordering = ('username',)
+
+
+if admin.site.is_registered(CustomUser):
+    admin.site.unregister(CustomUser)
+
+admin.site.register(CustomUser, CustomUserAdmin)
 
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
 
     list_display = (
-        'id',
         'user',
         'role',
     )
@@ -39,19 +70,9 @@ class UserProfileAdmin(admin.ModelAdmin):
 
     search_fields = (
         'user__username',
+        'user__email',
     )
 
-    ordering = (
-        '-id',
-    )
+    list_select_related = ('user',)
 
-    list_per_page = 20
-
-    list_select_related = (
-        'user',
-    )
-
-    fields = (
-        'user',
-        'role',
-    )
+    autocomplete_fields = ('user',)
