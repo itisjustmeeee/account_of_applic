@@ -2,17 +2,13 @@ from django.contrib.auth.models import User
 from django.db.models import (
     Avg,
     Count,
-    F,
     Max,
     Min,
     Q,
-    Value,
-    FloatField,
-    ExpressionWrapper
 )
 from django.shortcuts import render
 from user_requests.models import UserRequest
-from user_requests.utils import paginate_queryset
+from django.core.paginator import Paginator
 
 
 def statictics(request):
@@ -71,29 +67,14 @@ def statictics(request):
         )
     )
 
-    average_priority = total_stats['average_priority'] or 0
+    paginator = Paginator(requests_queryset, 10)
 
-    requests_with_difference = requests_queryset.annotate(
-        priority_difference=ExpressionWrapper(
-            F('priority_number') - Value(
-                average_priority,
-                output_field=FloatField(),
-            ),
-            output_field=FloatField(),
-        )
-    ).select_related(
-        'user',
-        'category',
-        'status',
-    ).order_by(
-        '-priority_difference'
-    )
+    page_obj = paginator.get_page(request.GET.get('page'))
 
-    page_obj, pagination_query = paginate_queryset(
-        request,
-        requests_with_difference,
-        per_page=5,
-    )
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+
+    pagination_query = query_params.urlencode()
 
     context = {
         'total_stats': total_stats,
@@ -102,6 +83,7 @@ def statictics(request):
         'users_stats': users_stats,
         'page_obj': page_obj,
         'pagination_query': pagination_query,
+        'is_paginated': page_obj.has_other_pages(),
     }
 
     return render(

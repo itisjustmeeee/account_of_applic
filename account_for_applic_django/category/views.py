@@ -10,6 +10,7 @@ class CategoryListView(ListView):
     model = Category
     template_name = 'category/category_list.html'
     context_object_name = 'categories'
+    paginate_by = 10
 
     def get_queryset(self):
         return Category.objects.annotate(

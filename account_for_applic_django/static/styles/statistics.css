@@ -96,64 +96,59 @@
     border-bottom: none;
 }
 
-.pagination {
+.paginator {
     display: flex;
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 25px;
+
+    list-style: none;
+    padding: 0;
+    margin: 25px 0 0;
 }
 
-.pagination a {
-    display: inline-block;
+.paginator li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.paginator-link,
+.paginator-current {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
     padding: 9px 15px;
-    color: #ffffff;
-    background-color: #4361ee;
     border-radius: 7px;
+
+    color: #ffffff;
+    font-weight: 600;
     text-decoration: none;
+}
+
+.paginator-link {
+    background-color: #4361ee;
     transition: background-color 0.2s;
 }
 
-.pagination a:hover {
+.paginator-link:hover {
     background-color: #3049c5;
+    color: #ffffff;
 }
 
-.pagination-current {
-    padding: 9px 15px;
-    color: #34495e;
-    font-weight: 600;
+.paginator-current {
+    background-color: #3049c5;
+    cursor: default;
 }
 
 @media (max-width: 600px) {
-    .statistics-page {
-        padding: 20px 10px;
-    }
-
-    .statistics-section {
-        padding: 15px;
-    }
-
-    .statistics-page h1 {
-        font-size: 24px;
-    }
-
-    .statistics-section h2 {
-        font-size: 18px;
-    }
-
-    .statistics-table th,
-    .statistics-table td {
-        padding: 10px;
-        font-size: 14px;
-    }
-
-    .pagination {
+    .paginator {
         gap: 6px;
     }
 
-    .pagination a,
-    .pagination-current {
+    .paginator-link,
+    .paginator-current {
         padding: 8px 10px;
         font-size: 13px;
     }

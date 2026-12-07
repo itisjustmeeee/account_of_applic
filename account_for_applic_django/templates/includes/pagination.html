@@ -1,0 +1,54 @@
+{% if is_paginated %}
+  <nav aria-label="Навигация по страницам">
+    <ul class="paginator">
+
+      {% if page_obj.has_previous %}
+        <li>
+          <a class="paginator-link"
+             href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page=1">
+            Первая
+          </a>
+        </li>
+
+        <li>
+          <a class="paginator-link"
+             href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">
+            Назад
+          </a>
+        </li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        <li>
+          {% if page_obj.number == num %}
+            <span class="paginator-current" aria-current="page">
+              {{ num }}
+            </span>
+          {% else %}
+            <a class="paginator-link"
+               href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">
+              {{ num }}
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li>
+          <a class="paginator-link"
+             href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">
+            Вперед
+          </a>
+        </li>
+
+        <li>
+          <a class="paginator-link"
+             href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.paginator.num_pages }}">
+            Последняя
+          </a>
+        </li>
+      {% endif %}
+
+    </ul>
+  </nav>
+{% endif %}

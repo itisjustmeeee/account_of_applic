@@ -7,6 +7,7 @@ class UserListView(ListView):
     model = UserProfile
     template_name = 'users/user_list.html'
     context_object_name = 'profiles'
+    paginate_by = 10
 
     def get_queryset(self):
         return UserProfile.objects.select_related(
