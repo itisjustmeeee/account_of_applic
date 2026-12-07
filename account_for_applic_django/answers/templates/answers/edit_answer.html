@@ -4,7 +4,7 @@
 
 {% block content %}
     <div class="create-request-page">
-        <h1>Редактирование ответа на заявку №{{ request.id }}</h1>
+        <h1>Редактирование ответа на заявку №{{ answer.request_id }}</h1>
 
         <form method="POST" class="request-form" enctype="multipart/form-data">
             {% csrf_token %}
@@ -37,7 +37,7 @@
                 Сохранить ответ
             </button>
         </form>
-        <a href="{% url 'user_requests:detail' request.id %}">
+        <a href="{% url 'user_requests:detail' answer.request_id %}">
             Отмена
         </a>
     </div>

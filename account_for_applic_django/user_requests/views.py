@@ -10,7 +10,7 @@ from .forms import (
     RequestStatusForm
 )
 from django.views.decorators.http import require_POST
-from django.views.generic import ListView, DetailView, CreateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView
 from django.urls import reverse_lazy
 
 User = get_user_model()
@@ -117,33 +117,13 @@ class UserRequestDetailView(DetailView):
         return context
 
 
-def editRequest(request, request_id):
-    current_request = get_object_or_404(
-        UserRequest,
-        pk=request_id
-    )
-
-    form = UserRequestUpdateForm(
-        request.POST if request.method == 'POST' else None,
-        request.FILES if request.method == 'POST' else None,
-        instance=current_request
-    )
-
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        return redirect(
-            'user_requests:detail',
-            request_id=request_id
-        )
-
-    return render(
-        request,
-        'user_requests/edit_request.html',
-        {
-            'form': form,
-            'request': current_request,
-        }
-    )
+class UserRequestUpdateView(UpdateView):
+    model = UserRequest
+    form_class = UserRequestUpdateForm
+    template_name = 'user_requests/edit_request.html'
+    context_object_name = 'request_item'
+    pk_url_kwarg = 'request_id'
+    success_url = reverse_lazy('user_requests:list')
 
 
 @require_POST

@@ -3,7 +3,7 @@ from .models import Category
 from .forms import CategoryForm
 from django.db.models.deletion import ProtectedError
 from django.db.models import Count
-from django.views.generic import ListView, CreateView
+from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 
 
@@ -33,31 +33,13 @@ class CategoryCreateView(CreateView):
     success_url = reverse_lazy('category:list')
 
 
-def editCategory(request, category_id):
-    current_category = get_object_or_404(
-        Category,
-        pk=category_id
-    )
-
-    form = CategoryForm(
-        request.POST if request.method == 'POST' else None,
-        instance=current_category,
-    )
-
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        return redirect(
-            'category:list'
-        )
-
-    return render(
-        request,
-        'category/edit_category.html',
-        {
-            'form': form,
-            'category': current_category
-        }
-    )
+class CategoryUpdateView(UpdateView):
+    model = Category
+    form_class = CategoryForm
+    template_name = 'category/edit_category.html'
+    context_object_name = 'category'
+    pk_url_kwarg = 'category_id'
+    success_url = reverse_lazy('category:list')
 
 
 def deleteCategory(request, category_id):

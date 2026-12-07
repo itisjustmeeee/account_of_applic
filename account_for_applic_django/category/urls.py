@@ -9,7 +9,7 @@ urlpatterns = [
     path('create/', views.CategoryCreateView.as_view(), name='create'),
     path(
         '<int:category_id>/edit/',
-        views.editCategory,
+        views.CategoryUpdateView.as_view(),
         name='edit',
     ),
     path(

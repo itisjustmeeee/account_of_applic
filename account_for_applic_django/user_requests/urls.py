@@ -13,7 +13,7 @@ urlpatterns = [
     ),
     path(
         '<int:request_id>/edit/',
-        views.editRequest,
+        views.UserRequestUpdateView.as_view(),
         name='edit'
     ),
     path(

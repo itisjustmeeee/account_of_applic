@@ -2,7 +2,10 @@ from django import forms
 from django.contrib.auth import get_user_model
 
 from .models import Answer
-from user_requests.forms import AttachmentSizeLimitMixin
+from user_requests.forms import (
+    AttachmentSizeLimitMixin,
+    CustomClearableFileInput
+)
 
 User = get_user_model()
 
@@ -37,7 +40,7 @@ class AnswerCreateForm(AttachmentSizeLimitMixin, forms.ModelForm):
                 'rows': 6,
                 'placeholder': 'Введите ответ...'
             }),
-            'attachment': forms.ClearableFileInput(attrs={
+            'attachment': CustomClearableFileInput(attrs={
                 'accept': '.pdf,.png,.jpg,.jpeg,.docx',
             }),
         }

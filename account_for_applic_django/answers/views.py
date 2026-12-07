@@ -6,7 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
 from user_requests.forms import AnswerRequestFilterForm
 from .forms import AnswerCreateForm
-from django.views.generic import ListView, CreateView
+from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 
 
@@ -111,39 +111,28 @@ class AnswerCreateView(CreateView):
         return response
 
 
-def editAnswer(request, request_id):
-    current_request = get_object_or_404(
-        UserRequest,
-        pk=request_id
-    )
+class AnswerUpdateView(UpdateView):
 
-    answer = get_object_or_404(
-        Answer,
-        request=current_request
-    )
+    model = Answer
+    form_class = AnswerCreateForm
+    template_name = 'answers/edit_answer.html'
+    context_object_name = 'answer'
+    success_url = reverse_lazy('answers:list')
 
-    form = AnswerCreateForm(
-        request.POST if request.method == 'POST' else None,
-        request.FILES if request.method == 'POST' else None,
-        instance=answer
-    )
-
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        return redirect(
-            'user_requests:detail',
-            request_id=request_id
+    def get_queryset(self):
+        return Answer.objects.select_related(
+            'request',
+            'author',
         )
 
-    return render(
-        request,
-        'answers/edit_answer.html',
-        {
-            'form': form,
-            'answer': answer,
-            'request': current_request,
-        }
-    )
+    def get_object(self, queryset=None):
+        if queryset is None:
+            queryset = self.get_queryset()
+
+        return get_object_or_404(
+            queryset,
+            request_id=self.kwargs['request_id']
+        )
 
 
 def deleteAnswer(request, request_id):

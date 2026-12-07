@@ -20,6 +20,12 @@ class AttachmentSizeLimitMixin:
         return uploaded_file
 
 
+class CustomClearableFileInput(forms.ClearableFileInput):
+    initial_text = 'Текущий файл:'
+    input_text = 'Изменить файл:'
+    clear_checkbox_label = 'Удалить текущий файл'
+
+
 class RequestFilterForm(forms.Form):
     search = forms.CharField(
         required=False,
@@ -146,7 +152,7 @@ class UserRequestUpdateForm(AttachmentSizeLimitMixin, forms.ModelForm):
                 'placeholder': 'Опишите, что вас беспокоит...',
             }),
             'priority': forms.Select(),
-            'attachment': forms.ClearableFileInput(attrs={
+            'attachment': CustomClearableFileInput(attrs={
                 'accept': '.pdf,.png,.jpg,.jpeg,.docx',
             }),
         }
@@ -160,7 +166,6 @@ class UserRequestUpdateForm(AttachmentSizeLimitMixin, forms.ModelForm):
         self.fields['category'].empty_label = 'Выберите категорию'
 
         self.fields['attachment'].required = False
-        self.fields['attachment'].empty_label = 'Выберите файл'
 
 
 class RequestStatusForm(forms.ModelForm):
