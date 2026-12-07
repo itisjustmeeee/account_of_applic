@@ -6,8 +6,11 @@
     <div class="request-page">
         <div class="request-header">
             <h1>Заявки без ответов</h1>
-            <form method="get" class="request-filter">
-                
+
+            <form method="get"
+                  action="{% url 'answers:list' %}"
+                  class="request-filter">
+
                 {{ filter_form.as_p }}
 
                 <div class="filter-buttons">
@@ -21,6 +24,7 @@
                 </div>
             </form>
         </div>
+
         <div class="request-list">
             {% for request in requests %}
                 {% include 'answers/includes/answer_card.html' %}
@@ -28,8 +32,7 @@
                 <p>Нет новых заявок без ответа</p>
             {% endfor %}
         </div>
-        <div>
-            {% include "includes/pagination.html" %}
-        </div>
+
+        {% include "includes/pagination.html" %}
     </div>
 {% endblock %}

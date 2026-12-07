@@ -29,7 +29,7 @@ class UserRequestListView(ListView):
             'user',
             'category',
             'status'
-        )
+        ).order_by('-pk')
 
         if self.filter_form.is_valid():
             requests = filter_requests(
