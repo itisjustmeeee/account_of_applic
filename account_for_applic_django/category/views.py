@@ -17,6 +17,13 @@ class CategoryListView(ListView):
             requests_count=Count('requests')
         ).order_by('name')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context['categories_count'] = context['paginator'].count
+
+        return context
+
 
 def create_category(request):
     if request.method == 'POST':

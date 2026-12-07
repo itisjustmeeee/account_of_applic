@@ -6,6 +6,8 @@
     <div class="categories-page">
         <h1>Категории заявок</h1>
 
+        <p>Всего категорий: {{ categories_count }}</p>
+
         <a href="{% url 'category:create' %}" class="add-category">
             Добавить категорию
         </a>

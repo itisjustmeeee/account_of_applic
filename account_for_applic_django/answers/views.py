@@ -44,6 +44,7 @@ class AnswerRequestListView(ListView):
         context = super().get_context_data(**kwargs)
 
         context['filter_form'] = self.filter_form
+        context['requests_count'] = context['paginator'].count
 
         query_params = self.request.GET.copy()
         query_params.pop('page', None)

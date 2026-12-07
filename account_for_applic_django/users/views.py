@@ -16,6 +16,13 @@ class UserListView(ListView):
             user__is_active=True
         ).order_by('user__username')
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["profiles_count"] = context['paginator'].count
+
+        return context
+
 
 def user_detail(request, user_id):
     profile = get_object_or_404(
