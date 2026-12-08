@@ -96,5 +96,24 @@ class UserRequest(models.Model):
         verbose_name = 'Заявка'
         verbose_name_plural = 'Заявки'
 
+        permissions = [
+            (
+                'view_all_requests',
+                'Может просматривать все заявки',
+            ),
+            (
+                'change_request_status',
+                'Может изменять статус заявки',
+            ),
+            (
+                'change_own_request',
+                'Может изменять собственные заявки',
+            ),
+            (
+                'delete_own_request',
+                'Может удалять собственные заявки',
+            ),
+        ]
+
     def __str__(self):
         return f'Заявка №{self.id}'

@@ -24,16 +24,19 @@ class AnswerInline(admin.StackedInline):
     )
 
     def formfield_for_foreignkey(
-            self,
-            db_field,
-            request,
-            **kwargs
+        self,
+        db_field,
+        request,
+        **kwargs
     ):
         if db_field.name == 'author':
             kwargs['queryset'] = User.objects.filter(
                 is_active=True,
-                profile__role='admin',
-            ).order_by('username')
+                groups__name__in=[
+                    'Специалисты',
+                    'Администраторы приложения',
+                ],
+            ).distinct().order_by('username')
 
         return super().formfield_for_foreignkey(
             db_field,

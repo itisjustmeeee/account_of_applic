@@ -1,30 +1,54 @@
-from user_requests.models import UserRequest
-from statuses.models import RequestStatus
-from .models import Answer
-from user_requests.utils import filter_requests
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction
-from user_requests.forms import AnswerRequestFilterForm
-from .forms import AnswerCreateForm
-from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
+
+from django.contrib.auth.decorators import (
+    login_required,
+    permission_required,
+)
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+)
+from django.views.generic import ListView, CreateView, UpdateView
+
 from common.mixins import DataMixin
-from users.permissions import AppAdminRequiredMixin
-from users.permissions import app_admin_required
+
+from user_requests.models import UserRequest
+from user_requests.utils import filter_requests
+from user_requests.forms import AnswerRequestFilterForm
+
+from statuses.models import RequestStatus
+
+from .models import Answer
+from .forms import AnswerCreateForm
 
 
-class AnswerRequestListView(AppAdminRequiredMixin, DataMixin, ListView):
-
+class AnswerRequestListView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DataMixin,
+    ListView,
+):
     model = UserRequest
     template_name = 'answers/answer_list.html'
     context_object_name = 'requests'
+
+    permission_required = (
+        'answers.view_answer',
+        'user_requests.view_all_requests',
+    )
+    raise_exception = True
 
     title = 'Заявки без ответа'
     count_context_name = 'requests_count'
     keep_query_params = True
 
     def get_queryset(self):
-        self.filter_form = AnswerRequestFilterForm(self.request.GET)
+        self.filter_form = AnswerRequestFilterForm(
+            self.request.GET
+        )
 
         requests = UserRequest.objects.filter(
             answer_record__isnull=True
@@ -53,31 +77,53 @@ class AnswerRequestListView(AppAdminRequiredMixin, DataMixin, ListView):
         }
 
 
-class AnswerCreateView(AppAdminRequiredMixin, DataMixin, CreateView):
-
+class AnswerCreateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DataMixin,
+    CreateView,
+):
     model = Answer
     form_class = AnswerCreateForm
     template_name = 'answers/add_answer.html'
     success_url = reverse_lazy('answers:list')
 
+    permission_required = (
+        'answers.add_answer',
+        'user_requests.view_all_requests',
+    )
+    raise_exception = True
+
     title = 'Добавление ответа'
 
-    def dispatch(self, request, *args, **kwargs):
-        self.request_item = get_object_or_404(
-            UserRequest.objects.select_related(
-                'user',
-                'category',
-                'status',
-            ),
-            pk=kwargs['request_id']
-        )
+    def get_request_item(self):
+        if not hasattr(self, '_request_item'):
+            self._request_item = get_object_or_404(
+                UserRequest.objects.select_related(
+                    'user',
+                    'category',
+                    'status',
+                ),
+                pk=self.kwargs['request_id']
+            )
 
-        if Answer.objects.filter(
-            request=self.request_item
-        ).exists():
+        return self._request_item
+
+    def get(self, request, *args, **kwargs):
+        self.request_item = self.get_request_item()
+
+        if Answer.objects.filter(request=self.request_item).exists():
             return redirect('answers:list')
 
-        return super().dispatch(request, *args, **kwargs)
+        return super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        self.request_item = self.get_request_item()
+
+        if Answer.objects.filter(request=self.request_item).exists():
+            return redirect('answers:list')
+
+        return super().post(request, *args, **kwargs)
 
     def get_additional_context(self):
         return {
@@ -110,13 +156,23 @@ class AnswerCreateView(AppAdminRequiredMixin, DataMixin, CreateView):
         return response
 
 
-class AnswerUpdateView(AppAdminRequiredMixin, DataMixin, UpdateView):
-
+class AnswerUpdateView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DataMixin,
+    UpdateView,
+):
     model = Answer
     form_class = AnswerCreateForm
     template_name = 'answers/edit_answer.html'
     context_object_name = 'answer'
     success_url = reverse_lazy('answers:list')
+
+    permission_required = (
+        'answers.change_answer',
+        'user_requests.view_all_requests',
+    )
+    raise_exception = True
 
     title = 'Редактирование ответа'
 
@@ -137,10 +193,18 @@ class AnswerUpdateView(AppAdminRequiredMixin, DataMixin, UpdateView):
 
     def form_valid(self, form):
         form.instance.author = self.object.author
+
         return super().form_valid(form)
 
 
-@app_admin_required
+@login_required
+@permission_required(
+    (
+        'answers.delete_answer',
+        'user_requests.view_all_requests',
+    ),
+    raise_exception=True
+)
 def deleteAnswer(request, request_id):
 
     current_request = get_object_or_404(
@@ -155,7 +219,7 @@ def deleteAnswer(request, request_id):
 
     if request.method == 'POST':
 
-        in_progress_status = get_object_or_404(
+        new_status = get_object_or_404(
             RequestStatus,
             name='Новая'
         )
@@ -164,7 +228,7 @@ def deleteAnswer(request, request_id):
 
             answer.delete()
 
-            current_request.status = in_progress_status
+            current_request.status = new_status
             current_request.save(
                 update_fields=['status']
             )

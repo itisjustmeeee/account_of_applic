@@ -1,21 +1,18 @@
+
 from django.shortcuts import render, get_object_or_404
-from django.views.generic import ListView, CreateView
+from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from django.db import transaction
+from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from common.mixins import DataMixin
 
 from .models import UserProfile, CustomUser
 from .forms import CustomUserCreationForm, ProfileUpdateForm
-from users.permissions import AppAdminRequiredMixin
-from users.permissions import app_admin_required
-
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import UpdateView
-from django.contrib.auth.decorators import login_required
 
 
-class UserListView(AppAdminRequiredMixin, DataMixin, ListView):
+class UserListView(DataMixin, ListView):
     model = UserProfile
     template_name = 'users/user_list.html'
     context_object_name = 'profiles'
@@ -31,7 +28,8 @@ class UserListView(AppAdminRequiredMixin, DataMixin, ListView):
         ).order_by('user__username')
 
 
-@app_admin_required
+@login_required
+@permission_required('users.view_userprofile', raise_exception=True)
 def user_detail(request, user_id):
     profile = get_object_or_404(
         UserProfile.objects.select_related('user'),
@@ -59,7 +57,7 @@ class RegisterView(CreateView):
 
         UserProfile.objects.get_or_create(
             user=self.object,
-            defaults={'role': 'user'},
+            defaults={'role': UserProfile.RoleChoises.USER},
         )
 
         return response
@@ -80,11 +78,9 @@ def profile(request):
 
 
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
-
     model = CustomUser
     form_class = ProfileUpdateForm
     template_name = 'users/profile_edit.html'
-
     success_url = reverse_lazy('users:profile')
 
     def get_object(self, queryset=None):

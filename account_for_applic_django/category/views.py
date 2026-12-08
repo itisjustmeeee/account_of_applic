@@ -1,19 +1,25 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Category
-from .forms import CategoryForm
 from django.db.models.deletion import ProtectedError
 from django.db.models import Count
 from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
+from django.contrib.auth.decorators import login_required, permission_required
+
 from common.mixins import DataMixin
-from users.permissions import AppAdminRequiredMixin
-from users.permissions import app_admin_required
+
+from .models import Category
+from .forms import CategoryForm
+
+from users.permissions import AppPermissionRequiredMixin
 
 
-class CategoryListView(AppAdminRequiredMixin, DataMixin, ListView):
+class CategoryListView(AppPermissionRequiredMixin, DataMixin, ListView):
     model = Category
     template_name = 'category/category_list.html'
     context_object_name = 'categories'
+
+    permission_required = 'category.view_category'
 
     title = 'Категории'
     count_context_name = 'categories_count'
@@ -23,17 +29,40 @@ class CategoryListView(AppAdminRequiredMixin, DataMixin, ListView):
             requests_count=Count('requests')
         ).order_by('name')
 
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            from django.contrib.auth.views import redirect_to_login
+            return redirect_to_login(request.get_full_path())
 
-class CategoryCreateView(AppAdminRequiredMixin, DataMixin, CreateView):
+        if not request.user.has_perm(self.permission_required):
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+
+        return super().dispatch(request, *args, **kwargs)
+
+
+class CategoryCreateView(AppPermissionRequiredMixin, DataMixin, CreateView):
     model = Category
     form_class = CategoryForm
     template_name = 'category/create_category.html'
     success_url = reverse_lazy('category:list')
 
+    permission_required = 'category.add_category'
     title = 'Добавление категории'
 
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            from django.contrib.auth.views import redirect_to_login
+            return redirect_to_login(request.get_full_path())
 
-class CategoryUpdateView(AppAdminRequiredMixin, DataMixin, UpdateView):
+        if not request.user.has_perm(self.permission_required):
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+
+        return super().dispatch(request, *args, **kwargs)
+
+
+class CategoryUpdateView(AppPermissionRequiredMixin, DataMixin, UpdateView):
     model = Category
     form_class = CategoryForm
     template_name = 'category/edit_category.html'
@@ -41,10 +70,23 @@ class CategoryUpdateView(AppAdminRequiredMixin, DataMixin, UpdateView):
     pk_url_kwarg = 'category_id'
     success_url = reverse_lazy('category:list')
 
+    permission_required = 'category.change_category'
     title = 'Редактирование категории'
 
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            from django.contrib.auth.views import redirect_to_login
+            return redirect_to_login(request.get_full_path())
 
-@app_admin_required
+        if not request.user.has_perm(self.permission_required):
+            from django.core.exceptions import PermissionDenied
+            raise PermissionDenied
+
+        return super().dispatch(request, *args, **kwargs)
+
+
+@login_required
+@permission_required('category.delete_category', raise_exception=True)
 def deleteCategory(request, category_id):
     current_category = get_object_or_404(
         Category,
@@ -54,7 +96,6 @@ def deleteCategory(request, category_id):
     requests_count = current_category.requests.count()
 
     if request.method == 'POST':
-
         if requests_count > 0:
             return render(
                 request,
@@ -82,9 +123,7 @@ def deleteCategory(request, category_id):
                 status=409,
             )
 
-        return redirect(
-            'category:list'
-        )
+        return redirect('category:list')
 
     return render(
         request,

@@ -58,22 +58,19 @@
             </a>
         {% endif %}
 
-        {% if can_manage_answers %}
+        {% if request_item.answer_record %}
 
-            {% if request_item.answer_record %}
+            {% if can_edit_answer %}
                 <a href="{% url 'answers:edit' request_item.id %}">
                     Редактировать ответ
                 </a>
+            {% endif %}
 
+            {% if can_delete_answer %}
                 <a href="{% url 'answers:delete' request_item.id %}">
                     Удалить ответ
                 </a>
-            {% else %}
-                <a href="{% url 'answers:add' request_item.id %}">
-                    Добавить ответ
-                </a>
             {% endif %}
-
         {% endif %}
 
         <a href="{% url 'user_requests:list' %}">

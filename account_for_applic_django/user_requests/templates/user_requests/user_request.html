@@ -41,7 +41,11 @@
                 </div>
             </form>
             <p>Найдено заявок: {{ requests_count }}</p>
-            <a class="button" href="{% url 'user_requests:create' %}">Добавить заявку</a>
+            {% if perms.user_requests.add_userrequest %}
+                <a class="button" href="{% url 'user_requests:create' %}">
+                    Добавить заявку
+                </a>
+            {% endif %}
         </div>
         <div class="request-list">
             {% for request in requests %}
