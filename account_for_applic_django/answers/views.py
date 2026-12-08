@@ -97,6 +97,7 @@ class AnswerCreateView(AppAdminRequiredMixin, DataMixin, CreateView):
             return self.form_invalid(form)
 
         form.instance.request = self.request_item
+        form.instance.author = self.request.user
 
         with transaction.atomic():
             response = super().form_valid(form)
@@ -134,9 +135,14 @@ class AnswerUpdateView(AppAdminRequiredMixin, DataMixin, UpdateView):
             request_id=self.kwargs['request_id']
         )
 
+    def form_valid(self, form):
+        form.instance.author = self.object.author
+        return super().form_valid(form)
+
 
 @app_admin_required
 def deleteAnswer(request, request_id):
+
     current_request = get_object_or_404(
         UserRequest,
         pk=request_id
@@ -148,7 +154,21 @@ def deleteAnswer(request, request_id):
     )
 
     if request.method == 'POST':
-        answer.delete()
+
+        in_progress_status = get_object_or_404(
+            RequestStatus,
+            name='Новая'
+        )
+
+        with transaction.atomic():
+
+            answer.delete()
+
+            current_request.status = in_progress_status
+            current_request.save(
+                update_fields=['status']
+            )
+
         return redirect(
             'user_requests:detail',
             request_id=request_id

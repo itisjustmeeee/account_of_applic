@@ -66,3 +66,156 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+.profile-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 15px;
+}
+
+.profile-card {
+    width: 100%;
+    max-width: 650px;
+    padding: 30px;
+    background-color: #ffffff;
+    border: 1px solid #e5e5f0;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+}
+
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #eeeeF5;
+}
+
+.profile-avatar {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: rgb(90, 90, 221);
+    color: #ffffff;
+
+    border-radius: 50%;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.profile-heading h1 {
+    margin: 0 0 7px;
+    color: #333333;
+    font-size: 26px;
+}
+
+.profile-heading p {
+    margin: 0;
+    color: #777777;
+    font-size: 14px;
+}
+
+.profile-info {
+    padding: 15px 0;
+}
+
+.profile-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    padding: 17px 5px;
+    border-bottom: 1px solid #eeeeF5;
+}
+
+.profile-label {
+    color: #777777;
+    font-size: 15px;
+}
+
+.profile-value {
+    color: #333333;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.profile-role {
+    padding: 6px 13px;
+    background-color: #eeeeff;
+    color: rgb(90, 90, 221);
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.profile-password-button {
+    display: inline-block;
+    padding: 11px 20px;
+
+    background-color: #ffffff;
+    color: rgb(90, 90, 221);
+
+    border: 2px solid rgb(90, 90, 221);
+    border-radius: 16px;
+
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+.profile-password-button:hover {
+    background-color: rgb(90, 90, 221);
+    color: #ffffff;
+}
+
+@media (max-width: 550px) {
+
+    .profile-card {
+        padding: 20px;
+    }
+
+    .profile-header {
+        gap: 12px;
+    }
+
+    .profile-heading h1 {
+        font-size: 22px;
+    }
+
+    .profile-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+    }
+
+    .profile-value {
+        text-align: left;
+    }
+
+    .profile-actions {
+        flex-direction: column;
+    }
+
+    .profile-actions a {
+        text-align: center;
+    }
+}

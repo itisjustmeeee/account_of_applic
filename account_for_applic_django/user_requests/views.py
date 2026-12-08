@@ -90,7 +90,6 @@ class UserRequestCreateView(LoginRequiredMixin, DataMixin, CreateView):
     title = 'Создание заявки'
 
     def form_valid(self, form):
-        # Назначаем владельцем текущего пользователя
         form.instance.user = self.request.user
 
         status = RequestStatus.objects.filter(
@@ -124,13 +123,22 @@ class UserRequestDetailView(LoginRequiredMixin, DataMixin, DetailView):
         )
 
     def get_additional_context(self):
-        can_change_status = is_app_admin(self.request.user)
+
+        can_admin = is_app_admin(self.request.user)
 
         context = {
-            'can_change_status': can_change_status,
+            'can_change_status': can_admin,
+            'can_manage_answers': can_admin,
+
+            'can_edit_request': (
+                can_admin or self.object.user_id == self.request.user.pk
+            ),
+            'can_delete_request': (
+                can_admin or self.object.user_id == self.request.user.pk
+            ),
         }
 
-        if can_change_status:
+        if can_admin:
             context['status_form'] = RequestStatusForm(
                 instance=self.object
             )
@@ -155,10 +163,8 @@ class UserRequestUpdateView(LoginRequiredMixin, DataMixin, UpdateView):
         )
 
     def form_valid(self, form):
-        # Обычный пользователь не может передать заявку
-        # другому владельцу через данные формы
-        if not is_app_admin(self.request.user):
-            form.instance.user = self.request.user
+
+        form.instance.user = self.object.user
 
         return super().form_valid(form)
 

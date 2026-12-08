@@ -5,10 +5,14 @@ from django.db import transaction
 
 from common.mixins import DataMixin
 
-from .models import UserProfile
-from .forms import CustomUserCreationForm
+from .models import UserProfile, CustomUser
+from .forms import CustomUserCreationForm, ProfileUpdateForm
 from users.permissions import AppAdminRequiredMixin
 from users.permissions import app_admin_required
+
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import UpdateView
+from django.contrib.auth.decorators import login_required
 
 
 class UserListView(AppAdminRequiredMixin, DataMixin, ListView):
@@ -59,3 +63,29 @@ class RegisterView(CreateView):
         )
 
         return response
+
+
+@login_required
+def profile(request):
+    user_profile, created = UserProfile.objects.get_or_create(
+        user=request.user,
+        defaults={'role': UserProfile.RoleChoises.USER}
+    )
+
+    return render(
+        request,
+        'users/profile.html',
+        {'profile': user_profile}
+    )
+
+
+class ProfileUpdateView(LoginRequiredMixin, UpdateView):
+
+    model = CustomUser
+    form_class = ProfileUpdateForm
+    template_name = 'users/profile_edit.html'
+
+    success_url = reverse_lazy('users:profile')
+
+    def get_object(self, queryset=None):
+        return self.request.user

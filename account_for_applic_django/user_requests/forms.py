@@ -79,7 +79,6 @@ class UserRequestCreateForm(AttachmentSizeLimitMixin, forms.ModelForm):
         model = UserRequest
 
         fields = [
-            'user',
             'category',
             'description',
             'priority',
@@ -87,7 +86,6 @@ class UserRequestCreateForm(AttachmentSizeLimitMixin, forms.ModelForm):
         ]
 
         labels = {
-            'user': 'Пользователь',
             'category': 'Категория',
             'description': 'Описание проблемы',
             'priority': 'Приоритет проблемы',
@@ -95,8 +93,6 @@ class UserRequestCreateForm(AttachmentSizeLimitMixin, forms.ModelForm):
         }
 
         widgets = {
-            'user': forms.Select(),
-
             'category': forms.Select(),
 
             'description': forms.Textarea(attrs={
@@ -113,13 +109,6 @@ class UserRequestCreateForm(AttachmentSizeLimitMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
-        self.fields['user'].queryset = (
-            User.objects
-            .filter(is_active=True)
-            .order_by('username')
-        )
-        self.fields['user'].empty_label = 'Выберите пользователя'
 
         self.fields['category'].queryset = (
             Category.objects.order_by('name')

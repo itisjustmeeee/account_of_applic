@@ -1,61 +1,87 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Заявка №{{ request_item.id }}{% endblock %}
 
 {% block content %}
+
 <div class="request-page">
+
     {% include 'user_requests/includes/request_detail.html' %}
-    <hr>
-    <h3>Изменить статус</h3>
 
-    <form method="POST"
-        action="{% url 'user_requests:change_status' request_item.id %}"
-        class="status-form">
-        {% csrf_token %}
+    {% if can_change_status %}
+        <hr>
 
-        <div class="status-field">
-            {{ status_from.status.label_tag }}
-            
-            {{ status_form.status }}
-        </div>
+        <h3>Изменить статус</h3>
 
-        {% for error in status_form.status.errors %}
-            <p class="field-error">{{ error }}</p>
-        {% endfor %}
+        <form method="POST"
+              action="{% url 'user_requests:change_status' request_item.id %}"
+              class="status-form">
 
-        {% if status_form.non_field_errors %}
-            {% for error in status_form.non_field_errors %}
-                <p class="field-error">
-                    {{ error }}
-                </p>
+            {% csrf_token %}
+
+            <div class="status-field">
+                {{ status_form.status.label_tag }}
+                {{ status_form.status }}
+            </div>
+
+            {% for error in status_form.status.errors %}
+                <p class="field-error">{{ error }}</p>
             {% endfor %}
-        {% endif %}
 
-        {% if status_form.status.value != request.status_id|stringformat:"s" %}
+            {% if status_form.non_field_errors %}
+                {% for error in status_form.non_field_errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
             <button type="submit">
                 Изменить статус
             </button>
-        {% endif %}
-    </form>
+
+        </form>
+    {% endif %}
+
     <hr>
+
     <div class="request-actions">
-        <a href="{% url 'user_requests:edit' request_item.id %}">
-            Редактировать заявку
-        </a>
-        <a href="{% url 'user_requests:delete' request_item.id %}">
-            Удалить заявку
-        </a>
-        {% if request_item.answer_record %}
-            <a href="{% url 'answers:edit' request_item.id %}">
-                Редактировать ответ
-            </a>
-            <a href="{% url 'answers:delete' request_item.id %}">
-                Удалить ответ
+
+        {% if can_edit_request %}
+            <a href="{% url 'user_requests:edit' request_item.id %}">
+                Редактировать заявку
             </a>
         {% endif %}
-        <a  href="{% url 'user_requests:list' %}">
+
+        {% if can_delete_request %}
+            <a href="{% url 'user_requests:delete' request_item.id %}">
+                Удалить заявку
+            </a>
+        {% endif %}
+
+        {% if can_manage_answers %}
+
+            {% if request_item.answer_record %}
+                <a href="{% url 'answers:edit' request_item.id %}">
+                    Редактировать ответ
+                </a>
+
+                <a href="{% url 'answers:delete' request_item.id %}">
+                    Удалить ответ
+                </a>
+            {% else %}
+                <a href="{% url 'answers:add' request_item.id %}">
+                    Добавить ответ
+                </a>
+            {% endif %}
+
+        {% endif %}
+
+        <a href="{% url 'user_requests:list' %}">
             Вернуться к заявкам
         </a>
+
     </div>
+
 </div>
+
 {% endblock %}
