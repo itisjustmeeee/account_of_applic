@@ -6,9 +6,11 @@ from django.db.models import Count
 from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from common.mixins import DataMixin
+from users.permissions import AppAdminRequiredMixin
+from users.permissions import app_admin_required
 
 
-class CategoryListView(DataMixin, ListView):
+class CategoryListView(AppAdminRequiredMixin, DataMixin, ListView):
     model = Category
     template_name = 'category/category_list.html'
     context_object_name = 'categories'
@@ -22,7 +24,7 @@ class CategoryListView(DataMixin, ListView):
         ).order_by('name')
 
 
-class CategoryCreateView(DataMixin, CreateView):
+class CategoryCreateView(AppAdminRequiredMixin, DataMixin, CreateView):
     model = Category
     form_class = CategoryForm
     template_name = 'category/create_category.html'
@@ -31,7 +33,7 @@ class CategoryCreateView(DataMixin, CreateView):
     title = 'Добавление категории'
 
 
-class CategoryUpdateView(DataMixin, UpdateView):
+class CategoryUpdateView(AppAdminRequiredMixin, DataMixin, UpdateView):
     model = Category
     form_class = CategoryForm
     template_name = 'category/edit_category.html'
@@ -42,6 +44,7 @@ class CategoryUpdateView(DataMixin, UpdateView):
     title = 'Редактирование категории'
 
 
+@app_admin_required
 def deleteCategory(request, category_id):
     current_category = get_object_or_404(
         Category,

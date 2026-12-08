@@ -1,10 +1,17 @@
 from django.shortcuts import render, get_object_or_404
-from .models import UserProfile
-from django.views.generic import ListView
+from django.views.generic import ListView, CreateView
+from django.urls import reverse_lazy
+from django.db import transaction
+
 from common.mixins import DataMixin
 
+from .models import UserProfile
+from .forms import CustomUserCreationForm
+from users.permissions import AppAdminRequiredMixin
+from users.permissions import app_admin_required
 
-class UserListView(DataMixin, ListView):
+
+class UserListView(AppAdminRequiredMixin, DataMixin, ListView):
     model = UserProfile
     template_name = 'users/user_list.html'
     context_object_name = 'profiles'
@@ -20,6 +27,7 @@ class UserListView(DataMixin, ListView):
         ).order_by('user__username')
 
 
+@app_admin_required
 def user_detail(request, user_id):
     profile = get_object_or_404(
         UserProfile.objects.select_related('user'),
@@ -34,3 +42,20 @@ def user_detail(request, user_id):
             'profile': profile
         }
     )
+
+
+class RegisterView(CreateView):
+    form_class = CustomUserCreationForm
+    template_name = 'users/register.html'
+    success_url = reverse_lazy('login')
+
+    @transaction.atomic
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        UserProfile.objects.get_or_create(
+            user=self.object,
+            defaults={'role': 'user'},
+        )
+
+        return response

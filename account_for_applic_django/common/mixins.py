@@ -1,7 +1,7 @@
 class DataMixin:
 
     title: str = ''
-    default_paginate_by: int = 10
+    default_paginate_by: int = 5
 
     count_context_name: str = ''
     keep_query_params = False

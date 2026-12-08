@@ -2,7 +2,6 @@ from .models import UserRequest
 from statuses.models import RequestStatus
 from .utils import filter_requests
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import get_user_model
 from .forms import (
     RequestFilterForm,
     UserRequestCreateForm,
@@ -13,11 +12,27 @@ from django.views.decorators.http import require_POST
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from common.mixins import DataMixin
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 
-User = get_user_model()
+from users.permissions import is_app_admin, app_admin_required
 
 
-class UserRequestListView(DataMixin, ListView):
+def get_accessible_requests(user):
+
+    requests = UserRequest.objects.select_related(
+        'user',
+        'category',
+        'status'
+    )
+
+    if not is_app_admin(user):
+        requests = requests.filter(user=user)
+
+    return requests
+
+
+class UserRequestListView(LoginRequiredMixin, DataMixin, ListView):
 
     model = UserRequest
     template_name = 'user_requests/user_request.html'
@@ -30,10 +45,9 @@ class UserRequestListView(DataMixin, ListView):
     def get_queryset(self):
         self.filter_form = RequestFilterForm(self.request.GET)
 
-        requests = UserRequest.objects.select_related(
-            'user',
-            'category',
-            'status'
+        # Получаем только доступные пользователю заявки
+        requests = get_accessible_requests(
+            self.request.user
         ).order_by('-pk')
 
         if self.filter_form.is_valid():
@@ -66,7 +80,7 @@ def page_not_found(request, exception):
     )
 
 
-class UserRequestCreateView(DataMixin, CreateView):
+class UserRequestCreateView(LoginRequiredMixin, DataMixin, CreateView):
 
     model = UserRequest
     form_class = UserRequestCreateForm
@@ -76,6 +90,9 @@ class UserRequestCreateView(DataMixin, CreateView):
     title = 'Создание заявки'
 
     def form_valid(self, form):
+        # Назначаем владельцем текущего пользователя
+        form.instance.user = self.request.user
+
         status = RequestStatus.objects.filter(
             name='Новая'
         ).first()
@@ -92,7 +109,8 @@ class UserRequestCreateView(DataMixin, CreateView):
         return super().form_valid(form)
 
 
-class UserRequestDetailView(DataMixin, DetailView):
+class UserRequestDetailView(LoginRequiredMixin, DataMixin, DetailView):
+
     model = UserRequest
     template_name = 'user_requests/request_detail.html'
     context_object_name = 'request_item'
@@ -101,21 +119,27 @@ class UserRequestDetailView(DataMixin, DetailView):
     title = 'Информация о заявке'
 
     def get_queryset(self):
-        return UserRequest.objects.select_related(
-            'user',
-            'category',
-            'status',
+        return get_accessible_requests(
+            self.request.user
         )
 
     def get_additional_context(self):
-        return {
-            'status_form': RequestStatusForm(
-                instance=self.object
-            )
+        can_change_status = is_app_admin(self.request.user)
+
+        context = {
+            'can_change_status': can_change_status,
         }
 
+        if can_change_status:
+            context['status_form'] = RequestStatusForm(
+                instance=self.object
+            )
 
-class UserRequestUpdateView(DataMixin, UpdateView):
+        return context
+
+
+class UserRequestUpdateView(LoginRequiredMixin, DataMixin, UpdateView):
+
     model = UserRequest
     form_class = UserRequestUpdateForm
     template_name = 'user_requests/edit_request.html'
@@ -125,9 +149,24 @@ class UserRequestUpdateView(DataMixin, UpdateView):
 
     title = 'Редактирование заявки'
 
+    def get_queryset(self):
+        return get_accessible_requests(
+            self.request.user
+        )
 
+    def form_valid(self, form):
+        # Обычный пользователь не может передать заявку
+        # другому владельцу через данные формы
+        if not is_app_admin(self.request.user):
+            form.instance.user = self.request.user
+
+        return super().form_valid(form)
+
+
+@app_admin_required
 @require_POST
 def changeRequestStatus(request, request_id):
+
     current_request = get_object_or_404(
         UserRequest,
         pk=request_id
@@ -140,6 +179,7 @@ def changeRequestStatus(request, request_id):
 
     if form.is_valid():
         form.save()
+
         return redirect(
             'user_requests:detail',
             request_id=request_id
@@ -151,14 +191,17 @@ def changeRequestStatus(request, request_id):
         {
             'request_item': current_request,
             'status_form': form,
+            'can_change_status': True,
         },
         status=400
     )
 
 
+@login_required
 def deleteRequest(request, request_id):
+
     current_request = get_object_or_404(
-        UserRequest,
+        get_accessible_requests(request.user),
         pk=request_id
     )
 

@@ -9,9 +9,11 @@ from .forms import AnswerCreateForm
 from django.views.generic import ListView, CreateView, UpdateView
 from django.urls import reverse_lazy
 from common.mixins import DataMixin
+from users.permissions import AppAdminRequiredMixin
+from users.permissions import app_admin_required
 
 
-class AnswerRequestListView(DataMixin, ListView):
+class AnswerRequestListView(AppAdminRequiredMixin, DataMixin, ListView):
 
     model = UserRequest
     template_name = 'answers/answer_list.html'
@@ -51,7 +53,7 @@ class AnswerRequestListView(DataMixin, ListView):
         }
 
 
-class AnswerCreateView(DataMixin, CreateView):
+class AnswerCreateView(AppAdminRequiredMixin, DataMixin, CreateView):
 
     model = Answer
     form_class = AnswerCreateForm
@@ -107,7 +109,7 @@ class AnswerCreateView(DataMixin, CreateView):
         return response
 
 
-class AnswerUpdateView(DataMixin, UpdateView):
+class AnswerUpdateView(AppAdminRequiredMixin, DataMixin, UpdateView):
 
     model = Answer
     form_class = AnswerCreateForm
@@ -133,6 +135,7 @@ class AnswerUpdateView(DataMixin, UpdateView):
         )
 
 
+@app_admin_required
 def deleteAnswer(request, request_id):
     current_request = get_object_or_404(
         UserRequest,

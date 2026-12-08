@@ -1,4 +1,3 @@
-from django.contrib.auth.models import User
 from django.db.models import (
     Avg,
     Count,
@@ -9,6 +8,10 @@ from django.db.models import (
 from django.shortcuts import render
 from user_requests.models import UserRequest
 from django.core.paginator import Paginator
+
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 
 def statictics(request):

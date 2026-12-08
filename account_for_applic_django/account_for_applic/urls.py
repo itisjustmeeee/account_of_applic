@@ -20,6 +20,7 @@ from user_requests.views import page_not_found
 from debug_toolbar.toolbar import debug_toolbar_urls
 from django.conf import settings
 from django.conf.urls.static import static
+from users.views import RegisterView
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path('admin/', admin.site.urls),
@@ -29,6 +30,15 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path('users/', include('users.urls')),
     path('statictics/', include('statictics.urls')),
     path('categories/', include('category.urls')),
+    path(
+        'accounts/register/',
+        RegisterView.as_view(),
+        name='register',
+    ),
+    path(
+        'accounts/',
+        include('django.contrib.auth.urls'),
+    ),
 ]
 
 if settings.DEBUG:
