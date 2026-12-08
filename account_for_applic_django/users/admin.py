@@ -19,6 +19,7 @@ class UserProfileInline(admin.StackedInline):
     verbose_name_plural = 'Профиль пользователя'
 
 
+@admin.register(CustomUser)
 class CustomUserAdmin(UserAdmin):
 
     inlines = (UserProfileInline,)
