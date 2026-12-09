@@ -1,9 +1,13 @@
 
-from django.shortcuts import render
-from django.views.generic import ListView, CreateView, UpdateView, DetailView
+from django.views.generic import (
+    ListView,
+    CreateView,
+    UpdateView,
+    DetailView,
+    TemplateView
+)
 from django.urls import reverse_lazy
 from django.db import transaction
-from django.contrib.auth.decorators import login_required
 
 from common.mixins import DataMixin
 
@@ -73,18 +77,22 @@ class RegisterView(CreateView):
         return response
 
 
-@login_required
-def profile(request):
-    user_profile, created = UserProfile.objects.get_or_create(
-        user=request.user,
-        defaults={'role': UserProfile.RoleChoises.USER}
-    )
+class ProfileView(LoginRequiredMixin, TemplateView):
+    template_name = 'users/profile.html'
 
-    return render(
-        request,
-        'users/profile.html',
-        {'profile': user_profile}
-    )
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        user_profile, created = UserProfile.objects.get_or_create(
+            user=self.request.user,
+            defaults={
+                'role': UserProfile.RoleChoises.USER
+            }
+        )
+
+        context['profile'] = user_profile
+
+        return context
 
 
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):

@@ -4,5 +4,5 @@ from . import views
 app_name = 'statictics'
 
 urlpatterns = [
-    path('', views.statictics, name='list')
+    path('', views.StatisticsView.as_view(), name='list')
 ]

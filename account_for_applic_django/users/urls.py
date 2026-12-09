@@ -10,7 +10,7 @@ urlpatterns = [
         views.UserDetailView.as_view(),
         name='detail',
     ),
-    path('profile/', views.profile, name='profile'),
+    path('profile/', views.ProfileView.as_view(), name='profile'),
     path(
         'profile/edit/',
         views.ProfileUpdateView.as_view(),

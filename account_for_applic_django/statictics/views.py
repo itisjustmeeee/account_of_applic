@@ -5,92 +5,96 @@ from django.db.models import (
     Min,
     Q,
 )
-from django.shortcuts import render
-from user_requests.models import UserRequest
+from django.views.generic import TemplateView
 from django.core.paginator import Paginator
-
 from django.contrib.auth import get_user_model
+
+from user_requests.models import UserRequest
+
 
 User = get_user_model()
 
 
-def statictics(request):
-    requests_queryset = UserRequest.objects.all()
+class StatisticsView(TemplateView):
+    template_name = 'statictics/statictics.html'
 
-    total_stats = requests_queryset.aggregate(
-        total_requests=Count('id'),
-        average_priority=Avg('priority_number'),
-        max_priority=Max('priority_number'),
-        min_priority=Min('priority_number'),
-        answered_requests=Count(
-            'id',
-            filter=Q(answer_record__isnull=False),
-        ),
-        unanswered_requests=Count(
-            'id',
-            filter=Q(answer_record__isnull=True)
-        ),
-    )
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
 
-    categories_stats = (
-        UserRequest.objects
-        .values(
-            'category__name',
-        )
-        .annotate(
-            request_count=Count('id'),
-        )
-        .order_by('-request_count', 'category__name')
-    )
+        requests_queryset = UserRequest.objects.all()
 
-    statuses_stats = (
-        UserRequest.objects
-        .values(
-            'status__name',
-        )
-        .annotate(
-            request_count=Count('id'),
-        )
-        .order_by('-request_count', 'status__name')
-    )
-
-    users_stats = (
-        User.objects
-        .annotate(
-            requests_count=Count(
-                'requests',
+        # Общая статистика
+        total_stats = requests_queryset.aggregate(
+            total_requests=Count('id'),
+            average_priority=Avg('priority_number'),
+            max_priority=Max('priority_number'),
+            min_priority=Min('priority_number'),
+            answered_requests=Count(
+                'id',
+                filter=Q(answer_record__isnull=False),
+            ),
+            unanswered_requests=Count(
+                'id',
+                filter=Q(answer_record__isnull=True),
             ),
         )
-        .filter(
-            requests_count__gt=0,
+
+        # Статистика по категориям
+        categories_stats = (
+            UserRequest.objects
+            .values('category__name')
+            .annotate(
+                request_count=Count('id'),
+            )
+            .order_by('-request_count', 'category__name')
         )
-        .order_by(
-            '-requests_count',
-            'username',
+
+        # Статистика по статусам
+        statuses_stats = (
+            UserRequest.objects
+            .values('status__name')
+            .annotate(
+                request_count=Count('id'),
+            )
+            .order_by('-request_count', 'status__name')
         )
-    )
 
-    paginator = Paginator(requests_queryset, 10)
+        # Статистика по пользователям
+        users_stats = (
+            User.objects
+            .annotate(
+                requests_count=Count('requests'),
+            )
+            .filter(
+                requests_count__gt=0,
+            )
+            .order_by(
+                '-requests_count',
+                'username',
+            )
+        )
 
-    page_obj = paginator.get_page(request.GET.get('page'))
+        # Пагинация заявок
+        paginator = Paginator(requests_queryset, 10)
 
-    query_params = request.GET.copy()
-    query_params.pop('page', None)
+        page_obj = paginator.get_page(
+            self.request.GET.get('page')
+        )
 
-    pagination_query = query_params.urlencode()
+        query_params = self.request.GET.copy()
+        query_params.pop('page', None)
 
-    context = {
-        'total_stats': total_stats,
-        'categories_stats': categories_stats,
-        'statuses_stats': statuses_stats,
-        'users_stats': users_stats,
-        'page_obj': page_obj,
-        'pagination_query': pagination_query,
-        'is_paginated': page_obj.has_other_pages(),
-    }
+        pagination_query = query_params.urlencode()
 
-    return render(
-        request,
-        'statictics/statictics.html',
-        context,
-    )
+        # Передача данных в шаблон
+        context.update({
+            'total_stats': total_stats,
+            'categories_stats': categories_stats,
+            'statuses_stats': statuses_stats,
+            'users_stats': users_stats,
+            'page_obj': page_obj,
+            'pagination_query': pagination_query,
+            'is_paginated': page_obj.has_other_pages(),
+        })
+
+        return context
