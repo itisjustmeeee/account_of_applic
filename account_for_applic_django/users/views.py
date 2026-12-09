@@ -1,15 +1,19 @@
 
-from django.shortcuts import render, get_object_or_404
-from django.views.generic import ListView, CreateView, UpdateView
+from django.shortcuts import render
+from django.views.generic import ListView, CreateView, UpdateView, DetailView
 from django.urls import reverse_lazy
 from django.db import transaction
-from django.contrib.auth.decorators import login_required, permission_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 
 from common.mixins import DataMixin
 
 from .models import UserProfile, CustomUser
 from .forms import CustomUserCreationForm, ProfileUpdateForm
+
+from django.contrib.auth.mixins import (
+    LoginRequiredMixin,
+    PermissionRequiredMixin
+)
 
 
 class UserListView(DataMixin, ListView):
@@ -28,22 +32,28 @@ class UserListView(DataMixin, ListView):
         ).order_by('user__username')
 
 
-@login_required
-@permission_required('users.view_userprofile', raise_exception=True)
-def user_detail(request, user_id):
-    profile = get_object_or_404(
-        UserProfile.objects.select_related('user'),
-        user_id=user_id,
-        user__is_active=True
-    )
+class UserDetailView(
+    LoginRequiredMixin,
+    PermissionRequiredMixin,
+    DetailView
+):
+    model = UserProfile
+    template_name = 'users/user_detail.html'
+    context_object_name = 'profile'
 
-    return render(
-        request,
-        'users/user_detail.html',
-        {
-            'profile': profile
-        }
-    )
+    permission_required = 'users.view_userprofile'
+    raise_exception = True
+
+    slug_field = 'user_id'
+    slug_url_kwarg = 'user_id'
+
+    def get_queryset(self):
+        return (
+            UserProfile.objects
+            .select_related('user')
+            .prefetch_related('user__groups')
+            .filter(user__is_active=True)
+        )
 
 
 class RegisterView(CreateView):

@@ -7,7 +7,7 @@ urlpatterns = [
     path('', views.UserListView.as_view(), name='list'),
     path(
         '<int:user_id>/',
-        views.user_detail,
+        views.UserDetailView.as_view(),
         name='detail',
     ),
     path('profile/', views.profile, name='profile'),

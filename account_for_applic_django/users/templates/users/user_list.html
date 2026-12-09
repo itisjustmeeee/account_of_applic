@@ -11,12 +11,11 @@
             {% for profile in profiles %}
                 <div class="user-card">
                     <h2>{{ profile.user.username }}</h2>
-                    <p>
-                        Роль: {{ profile.get_role_display }}
-                    </p>
-                    <a href="{{ profile.get_absolute_url }}">
-                        Подробнее
-                    </a>
+                    <div>
+                        <a href="{{ profile.get_absolute_url }}">
+                            Подробнее
+                        </a>
+                    </div>
                 </div>
             {% empty %}
                 <p>Пользователи не найдены</p>

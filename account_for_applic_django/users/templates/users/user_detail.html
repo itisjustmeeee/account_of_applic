@@ -1,16 +1,21 @@
 {% extends 'base.html' %}
 
-{% block title %}Профиль пользователя {{ profile.user.username }}{% endblock %}
+{% block title %}
+    Профиль пользователя {{ profile.user.username }}
+{% endblock %}
 
 {% block content %}
-    <div class="create-request-page">
+
+    <div class="user-detail-page">
+
         <h1>Профиль пользователя</h1>
 
         {% include 'users/includes/user_card.html' %}
 
-        <hr>
-        <a href="{% url 'users:list' %}">
+        <a class="user-back-link" href="{% url 'users:list' %}">
             Вернуться к пользователям
         </a>
+
     </div>
+
 {% endblock %}

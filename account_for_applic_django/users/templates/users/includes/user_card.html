@@ -1,18 +1,54 @@
-<div class="request-form">
-    <h2>{{ profile.user.username }}</h2>
-    <p>
-        ID пользователя: {{ profile.user.id }}
-    </p>
-    <p>
-        Роль: {{ profile.get_role_display }}
-    </p>
-    <p>
-        Дата регистрации:
-        {{ profile.user.date_joined|date:"d.m.Y" }}
-    </p>
-    {% if profile.user.email %}
-        <p>
-            Электронная почта: {{ profile.user.email }}
-        </p>
-    {% endif %}
+<div class="user-detail-card">
+
+    <div class="user-detail-heading">
+        <h2>{{ profile.user.username }}</h2>
+        <span class="user-detail-id">
+            ID: {{ profile.user.id }}
+        </span>
+    </div>
+
+    <div class="user-detail-info">
+
+        <div class="user-detail-row">
+            <span class="user-detail-label">
+                Дата регистрации
+            </span>
+
+            <span class="user-detail-value">
+                {{ profile.user.date_joined|date:"d.m.Y" }}
+            </span>
+        </div>
+
+        {% if profile.user.email %}
+            <div class="user-detail-row">
+                <span class="user-detail-label">
+                    Электронная почта
+                </span>
+
+                <span class="user-detail-value">
+                    {{ profile.user.email }}
+                </span>
+            </div>
+        {% endif %}
+
+        <div class="user-detail-row">
+            <span class="user-detail-label">
+                Группы
+            </span>
+
+            <div class="user-detail-value user-groups">
+                {% for group in profile.user.groups.all %}
+                    <span class="user-group-tag">
+                        {{ group.name }}
+                    </span>
+                {% empty %}
+                    <span class="user-no-groups">
+                        Группы не назначены
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
 </div>
