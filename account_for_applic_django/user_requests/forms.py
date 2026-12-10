@@ -133,7 +133,7 @@ class UserRequestUpdateForm(AttachmentSizeLimitMixin, forms.ModelForm):
             'description': 'Описание проблемы',
             'priority': 'Приоритет пробелмы',
             'attachment': 'Прикрепить файл (необязательно)',
-        },
+        }
         widgets = {
             'category': forms.Select(),
             'description': forms.Textarea(attrs={
