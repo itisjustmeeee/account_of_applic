@@ -19,6 +19,8 @@ from django.contrib.auth.mixins import (
     PermissionRequiredMixin
 )
 
+from django.contrib.auth.models import Group
+
 
 class UserListView(DataMixin, ListView):
     model = UserProfile
@@ -67,11 +69,17 @@ class RegisterView(CreateView):
 
     @transaction.atomic
     def form_valid(self, form):
+        group = Group.objects.get(name='Пользователи')
+
         response = super().form_valid(form)
+
+        self.object.groups.add(group)
 
         UserProfile.objects.get_or_create(
             user=self.object,
-            defaults={'role': UserProfile.RoleChoises.USER},
+            defaults={
+                'role': UserProfile.RoleChoises.USER,
+            },
         )
 
         return response
